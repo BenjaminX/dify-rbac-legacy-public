@@ -1,0 +1,148 @@
+name: build-image
+
+on:
+  push:
+    branches:
+      - main
+      - dev
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      push:
+        description: "Push image to Docker Hub"
+        required: true
+        type: boolean
+        default: true
+      arch:
+        description: "Architecture"
+        required: true
+        type: choice
+        options:
+          - both
+          - amd64
+          - arm64
+        default: both
+
+jobs:
+  build:
+    if: github.repository == 'langgenius/rbac'
+    runs-on: depot-ubuntu-24.04-4
+    permissions:
+      contents: read
+      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: ${{ github.event_name == 'workflow_dispatch' && (inputs.arch == 'both' && fromJson('["amd64","arm64"]') || fromJson(format('["{0}"]', inputs.arch))) || fromJson('["amd64","arm64"]') }}
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Prepare
+        run: |
+          platform="linux/${{ matrix.arch }}"
+          echo "PLATFORM_PAIR=${platform//\//-}" >> "$GITHUB_ENV"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login docker hub
+        if: github.event_name != 'workflow_dispatch' || inputs.push == true
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USER }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and push image by digest
+        id: build
+        if: github.event_name != 'workflow_dispatch' || inputs.push == true
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/${{ matrix.arch }}
+          outputs: type=image,name=langgenius/rbac,push-by-digest=true,name-canonical=true,push=true
+
+      - name: Export digest
+        if: github.event_name != 'workflow_dispatch' || inputs.push == true
+        env:
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          mkdir -p /tmp/digests
+          sanitized_digest="${DIGEST#sha256:}"
+          touch "/tmp/digests/${sanitized_digest}"
+
+      - name: Upload digest
+        if: github.event_name != 'workflow_dispatch' || inputs.push == true
+        uses: actions/upload-artifact@v4
+        with:
+          name: digests-${{ env.PLATFORM_PAIR }}
+          path: /tmp/digests/*
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Validate image build
+        if: github.event_name == 'workflow_dispatch' && inputs.push == false
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/${{ matrix.arch }}
+          push: false
+
+  create-manifest:
+    if: github.repository == 'langgenius/rbac' && (github.event_name != 'workflow_dispatch' || inputs.push == true)
+    needs: build
+    runs-on: depot-ubuntu-24.04-4
+    permissions:
+      contents: read
+    steps:
+      - name: Download digests
+        uses: actions/download-artifact@v4
+        with:
+          path: /tmp/digests
+          pattern: digests-*
+          merge-multiple: true
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Login docker hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USER }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Resolve image tags
+        id: image
+        run: |
+          git_sha="${GITHUB_SHA::8}"
+          tag_args="-t langgenius/rbac:${git_sha}"
+          inspect_tag="langgenius/rbac:${git_sha}"
+
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            tag_args="-t langgenius/rbac:${GITHUB_REF_NAME}"
+            inspect_tag="langgenius/rbac:${GITHUB_REF_NAME}"
+          fi
+
+          if [ "${GITHUB_REF_TYPE}" = "branch" ] && [ "${GITHUB_REF_NAME}" = "main" ]; then
+            tag_args="${tag_args} -t langgenius/rbac:latest"
+          fi
+
+          if [ "${GITHUB_REF_TYPE}" = "branch" ] && [ "${GITHUB_REF_NAME}" = "dev" ]; then
+            tag_args="${tag_args} -t langgenius/rbac:dev"
+          fi
+
+          echo "tag_args=${tag_args}" >> "$GITHUB_OUTPUT"
+          echo "inspect_tag=${inspect_tag}" >> "$GITHUB_OUTPUT"
+
+      - name: Create manifest list and push
+        working-directory: /tmp/digests
+        run: |
+          docker buildx imagetools create ${{ steps.image.outputs.tag_args }} \
+            $(printf "langgenius/rbac@sha256:%s " *)
+
+      - name: Inspect image
+        run: |
+          docker buildx imagetools inspect "${{ steps.image.outputs.inspect_tag }}"

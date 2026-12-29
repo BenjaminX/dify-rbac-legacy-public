@@ -1,0 +1,99 @@
+syntax = "proto3";
+package rbac.common.conf;
+
+option go_package = "github.com/langgenius/rbac/pkg/apis/common";
+
+import "google/protobuf/duration.proto";
+
+message K8sEnvironment {
+  bool enabled = 1;
+}
+
+message Environment {
+  K8sEnvironment k8s = 1;
+}
+
+message DbInstance {
+  string engine = 1;
+  string host = 2;
+  int32 port = 3;
+  reserved 4, 5;
+  string timezone = 6;
+  DialectOptions dialect_options = 7;
+}
+
+message DialectOptions {
+  PostgresOptions postgres = 1;
+  MysqlOptions mysql = 2;
+}
+
+message PostgresOptions {
+  string ssl_mode = 1;
+  string uri_scheme = 2;
+  string extras = 3;
+}
+
+message MysqlOptions {
+  string params = 1;
+  bool tls = 2;
+}
+
+message DatabaseRef {
+  string name = 1;
+  string user = 2;
+  string password = 3;
+}
+
+message RedisStandalone {
+  string addr = 1;
+  int32 port = 2;
+}
+
+message RedisSentinel {
+  // Tag 5 was `socket_timeout`. The field had no clean home — go-redis
+  // FailoverOptions has no sentinel-only timeout, sentinel-RPC and
+  // master/replica I/O share ReadTimeout/WriteTimeout, and dial is governed
+  // by common.dial_timeout. Reserved so the tag isn't recycled into a
+  // different meaning.
+  reserved 5;
+  reserved "socket_timeout";
+
+  // Comma-separated so env vars (REDIS_SENTINEL_ADDRS) can populate it
+  // directly.
+  string addrs = 1;
+  string service_name = 2;
+  string sentinel_username = 3;
+  string sentinel_password = 4;
+}
+
+message RedisCommon {
+  string username = 1;
+  string password = 2;
+  int32 db = 3;
+  bool use_ssl = 4;
+  google.protobuf.Duration read_timeout = 5;
+  google.protobuf.Duration write_timeout = 6;
+  int32 max_retries = 7;
+  google.protobuf.Duration dial_timeout = 8;
+}
+
+// Redis deployment config for the main cache / lock / scheduler. Supported
+// modes: "standalone", "sentinel".
+message Redis {
+  // Tags 1-9 reserved to block the old flat-schema field names from
+  // silently coming back; current fields start at 20. Tag 23 is reserved
+  // for a retired `cluster` field so that a re-introduction would be a
+  // deliberate schema decision, not an accidental revert.
+  reserved 1, 2, 3, 4, 5, 6, 7, 8, 9, 23;
+  reserved "network", "addr", "read_timeout", "write_timeout", "username",
+      "password", "db", "use_ssl", "port", "cluster";
+
+  // String, not enum: protojson's DiscardUnknown silently drops unknown
+  // enum values, so a typo like `mode: sntinel` would decay to the default
+  // and quietly boot the wrong topology. Required; empty is a hard error.
+  // Allowed: "standalone", "sentinel".
+  string mode = 20;
+  RedisStandalone standalone = 21;
+  RedisSentinel sentinel = 22;
+  RedisCommon common = 24;
+}

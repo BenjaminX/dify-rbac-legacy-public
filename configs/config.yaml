@@ -1,0 +1,31 @@
+server:
+  http:
+    addr: ${SERVICE_HOST:0.0.0.0}
+    port: ${SERVICE_PORT:8086}
+    timeout: ${SERVER_TIMEOUT:60s}
+  grpc:
+    addr: ${GRPC_SERVICE_HOST:0.0.0.0}
+    port: ${GRPC_SERVICE_PORT:9086}
+    timeout: ${GRPC_SERVER_TIMEOUT:60s}
+  enterprise:
+    jwtToken: ${DASHBOARD_JWT_SECRET_KEY:}
+    apiSecretKey: ${ENTERPRISE_API_SECRET_KEY:}
+
+data:
+  db_instance:
+    engine: ${DB_ENGINE:postgres}
+    host: ${DB_HOST:localhost}
+    port: ${DB_PORT:5432}
+    timezone: ${DB_TZ:UTC}
+    dialect_options:
+      postgres:
+        ssl_mode: ${DB_SSL_MODE:disable}
+        uri_scheme: ${DB_URI_SCHEME:postgresql}
+        extras: ${DB_EXTRAS:""}
+      mysql:
+        params: ${DB_PARAMS:"charset=utf8mb4&parseTime=true&loc=UTC"}
+        tls: ${DB_TLS:false}
+  enterprise_db:
+    name: ${ENTERPRISE_DB_NAME:enterprise}
+    user: ${ENTERPRISE_DB_USER:}
+    password: ${ENTERPRISE_DB_PASS:}

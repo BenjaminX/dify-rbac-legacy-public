@@ -1,0 +1,1894 @@
+# Generated with protoc-gen-openapi
+# https://github.com/google/gnostic/tree/master/cmd/protoc-gen-openapi
+
+openapi: 3.0.3
+info:
+    title: EnterpriseRBAC API
+    version: 0.0.1
+paths:
+    /v1/dashboard/api/rbac/access-policies:
+        get:
+            tags:
+                - EnterpriseRBAC
+            description: |-
+                ---------- access policies (tenant-level reusable buckets) ----------
+
+                 Access policies themselves ("Full access" / "Can edit" / etc.) are
+                 tenant-level reusable definitions: they describe WHICH permission keys
+                 a given access level grants, shared across every app / knowledge base
+                 in the workspace. The per-resource binding endpoints below are what
+                 actually attach a policy to a specific app or dataset.
+            operationId: EnterpriseRBAC_ListAccessPolicies
+            parameters:
+                - name: resourceType
+                  in: query
+                  description: 'resource_type: "", "app", or "dataset". Empty returns both.'
+                  schema:
+                    type: string
+                - name: pageNumber
+                  in: query
+                  description: Unspecified (0) is accepted and normalized server-side.
+                  schema:
+                    type: integer
+                    format: int32
+                - name: resultsPerPage
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: reverse
+                  in: query
+                  schema:
+                    type: boolean
+                - name: workspaceId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.ListAccessPoliciesReply'
+        post:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_CreateAccessPolicy
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/rbac.api.enterprise.CreateAccessPolicyReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.AccessPolicy'
+    /v1/dashboard/api/rbac/access-policies/{id}:
+        get:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_GetAccessPolicy
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.AccessPolicy'
+        put:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_UpdateAccessPolicy
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/rbac.api.enterprise.UpdateAccessPolicyReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.AccessPolicy'
+        delete:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_DeleteAccessPolicy
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.DeleteAccessPolicyReply'
+    /v1/dashboard/api/rbac/access-policies/{id}/copy:
+        post:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_CopyAccessPolicy
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/rbac.api.enterprise.CopyAccessPolicyReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.AccessPolicy'
+    /v1/dashboard/api/rbac/access-policy-templates:
+        get:
+            tags:
+                - EnterpriseRBAC
+            description: |-
+                ---------- access policy templates ----------
+
+                 System-wide blueprints seeded into every tenant on bootstrap. resource_type
+                 is passed as a query param (list) or body field (create), consistent
+                 with the `/access-policies` CRUD set. Single-item Get/Update/Delete
+                 live under `/items/{id}` since the id already identifies resource_type.
+            operationId: EnterpriseRBAC_ListAccessPolicyTemplates
+            parameters:
+                - name: resourceType
+                  in: query
+                  description: 'resource_type: "", "app", or "dataset". Empty returns both.'
+                  schema:
+                    type: string
+                - name: pageNumber
+                  in: query
+                  description: Unspecified (0) is accepted and normalized server-side.
+                  schema:
+                    type: integer
+                    format: int32
+                - name: resultsPerPage
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: reverse
+                  in: query
+                  schema:
+                    type: boolean
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.ListAccessPolicyTemplatesReply'
+        post:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_CreateAccessPolicyTemplate
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/rbac.api.enterprise.CreateAccessPolicyTemplateReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.AccessPolicyTemplate'
+    /v1/dashboard/api/rbac/access-policy-templates/items/{id}:
+        get:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_GetAccessPolicyTemplate
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.AccessPolicyTemplate'
+        put:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_UpdateAccessPolicyTemplate
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/rbac.api.enterprise.UpdateAccessPolicyTemplateReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.AccessPolicyTemplate'
+        delete:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_DeleteAccessPolicyTemplate
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.DeleteAccessPolicyTemplateReply'
+    /v1/dashboard/api/rbac/access-policy-templates/items/{id}/copy:
+        post:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_CopyAccessPolicyTemplate
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/rbac.api.enterprise.CopyAccessPolicyTemplateReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.AccessPolicyTemplate'
+    /v1/dashboard/api/rbac/access-policy-templates/items/{id}/role-bindings:
+        get:
+            tags:
+                - EnterpriseRBAC
+            description: |-
+                ---------- access policy template default role bindings ----------
+
+                 Admin console: for each access policy template, attach a set of
+                 default role_ids. When a new tenant is bootstrapped, these bindings
+                 are copied into the tenant's workspace-level Access Rules so every
+                 new workspace inherits the same default "policy -> roles" mapping
+                 (PRD §3.2.4).
+            operationId: EnterpriseRBAC_ListAccessPolicyTemplateRoleBindings
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.ListAccessPolicyTemplateRoleBindingsReply'
+        put:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_ReplaceAccessPolicyTemplateRoleBindings
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/rbac.api.enterprise.ReplaceAccessPolicyTemplateRoleBindingsReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.ListAccessPolicyTemplateRoleBindingsReply'
+    /v1/dashboard/api/rbac/apps/{appId}/access-policies/{policyId}/bindings:
+        put:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_ReplaceAppAccessPolicyBindings
+            parameters:
+                - name: appId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: policyId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/rbac.api.enterprise.ReplaceAppAccessPolicyBindingsReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.AccessPolicyMatrixItem'
+    /v1/dashboard/api/rbac/apps/{appId}/access-policies/{policyId}/member-bindings:
+        get:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_ListAppAccessPolicyMemberBindings
+            parameters:
+                - name: appId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: policyId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.ListAccessPolicyMemberBindingsReply'
+        put:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_ReplaceAppAccessPolicyMemberBindings
+            parameters:
+                - name: appId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: policyId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/rbac.api.enterprise.ReplaceAppAccessPolicyMemberBindingsReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.ListAccessPolicyMemberBindingsReply'
+    /v1/dashboard/api/rbac/apps/{appId}/access-policies/{policyId}/role-bindings:
+        get:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_ListAppAccessPolicyRoleBindings
+            parameters:
+                - name: appId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: policyId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.ListAccessPolicyRoleBindingsReply'
+        put:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_ReplaceAppAccessPolicyRoleBindings
+            parameters:
+                - name: appId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: policyId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/rbac.api.enterprise.ReplaceAppAccessPolicyRoleBindingsReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.ListAccessPolicyRoleBindingsReply'
+    /v1/dashboard/api/rbac/apps/{appId}/access-policy:
+        get:
+            tags:
+                - EnterpriseRBAC
+            description: |-
+                ---------- per-app access control ----------
+
+                 These routes drive the "App Access Config" panel in the UI: each is
+                 scoped to ONE specific app, and the role/member bindings stored in
+                 the DB carry this app_id so that different apps can independently
+                 map the same role to different access policies.
+            operationId: EnterpriseRBAC_GetAppAccessPolicyMatrix
+            parameters:
+                - name: appId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.GetAppAccessPolicyMatrixReply'
+    /v1/dashboard/api/rbac/check-access:
+        post:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_CheckAccess
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/rbac.api.enterprise.CheckAccessReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.CheckAccessReply'
+    /v1/dashboard/api/rbac/datasets/{datasetId}/access-policies/{policyId}/bindings:
+        put:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_ReplaceDatasetAccessPolicyBindings
+            parameters:
+                - name: datasetId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: policyId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/rbac.api.enterprise.ReplaceDatasetAccessPolicyBindingsReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.AccessPolicyMatrixItem'
+    /v1/dashboard/api/rbac/datasets/{datasetId}/access-policies/{policyId}/member-bindings:
+        get:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_ListDatasetAccessPolicyMemberBindings
+            parameters:
+                - name: datasetId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: policyId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.ListAccessPolicyMemberBindingsReply'
+        put:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_ReplaceDatasetAccessPolicyMemberBindings
+            parameters:
+                - name: datasetId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: policyId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/rbac.api.enterprise.ReplaceDatasetAccessPolicyMemberBindingsReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.ListAccessPolicyMemberBindingsReply'
+    /v1/dashboard/api/rbac/datasets/{datasetId}/access-policies/{policyId}/role-bindings:
+        get:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_ListDatasetAccessPolicyRoleBindings
+            parameters:
+                - name: datasetId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: policyId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.ListAccessPolicyRoleBindingsReply'
+        put:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_ReplaceDatasetAccessPolicyRoleBindings
+            parameters:
+                - name: datasetId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+                - name: policyId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/rbac.api.enterprise.ReplaceDatasetAccessPolicyRoleBindingsReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.ListAccessPolicyRoleBindingsReply'
+    /v1/dashboard/api/rbac/datasets/{datasetId}/access-policy:
+        get:
+            tags:
+                - EnterpriseRBAC
+            description: |-
+                ---------- per-dataset (knowledge base) access control ----------
+
+                 Mirror of the per-app routes for knowledge bases. The UI shows a
+                 "Knowledge Base Access Config" panel per dataset; each set of bindings
+                 is scoped to one dataset_id.
+            operationId: EnterpriseRBAC_GetDatasetAccessPolicyMatrix
+            parameters:
+                - name: datasetId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.GetDatasetAccessPolicyMatrixReply'
+    /v1/dashboard/api/rbac/role-permissions/catalog:
+        get:
+            tags:
+                - EnterpriseRBAC
+            description: |-
+                ---------- permission catalog ----------
+
+                 GetRolePermissionCatalog returns the workspace-role function permission
+                 catalog. App and dataset access-policy permission keys live in their own
+                 typed catalogs below so the UI can render the three matrices separately.
+            operationId: EnterpriseRBAC_GetRolePermissionCatalog
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.GetRolePermissionCatalogReply'
+    /v1/dashboard/api/rbac/role-permissions/catalog/app:
+        get:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_GetAppRolePermissionCatalog
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.GetRolePermissionCatalogReply'
+    /v1/dashboard/api/rbac/role-permissions/catalog/dataset:
+        get:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_GetDatasetRolePermissionCatalog
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.GetRolePermissionCatalogReply'
+    /v1/dashboard/api/rbac/role-templates:
+        get:
+            tags:
+                - EnterpriseRBAC
+            description: |-
+                ---------- global role templates ----------
+
+                 The by-id routes live under `/role-templates/items/{id}` rather than
+                 `/role-templates/{id}` so that sibling static sub-paths (historically
+                 `/role-templates/default-access-control`, and any future ones) never
+                 risk being swallowed by a greedy `{id}` wildcard.
+            operationId: EnterpriseRBAC_ListRoleTemplates
+            parameters:
+                - name: pageNumber
+                  in: query
+                  description: Unspecified (0) is accepted and normalized server-side.
+                  schema:
+                    type: integer
+                    format: int32
+                - name: resultsPerPage
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: reverse
+                  in: query
+                  schema:
+                    type: boolean
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.ListRoleTemplatesReply'
+        post:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_CreateRoleTemplate
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/rbac.api.enterprise.CreateRoleTemplateReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.RBACRole'
+    /v1/dashboard/api/rbac/role-templates/items/{id}:
+        get:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_GetRoleTemplate
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.GetRoleTemplateReply'
+        put:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_UpdateRoleTemplate
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/rbac.api.enterprise.UpdateRoleTemplateReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.RBACRole'
+        delete:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_DeleteRoleTemplate
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.DeleteRoleReply'
+    /v1/dashboard/api/rbac/roles:
+        get:
+            tags:
+                - EnterpriseRBAC
+            description: '---------- workspace roles ----------'
+            operationId: EnterpriseRBAC_ListRoles
+            parameters:
+                - name: pageNumber
+                  in: query
+                  description: |-
+                    Unspecified (0) is accepted and normalized server-side: page_number
+                     defaults to 1 and results_per_page to an internal default.
+                  schema:
+                    type: integer
+                    format: int32
+                - name: resultsPerPage
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: reverse
+                  in: query
+                  schema:
+                    type: boolean
+                - name: workspaceId
+                  in: query
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.ListRolesReply'
+        post:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_CreateRole
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/rbac.api.enterprise.CreateRoleReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.RBACRole'
+    /v1/dashboard/api/rbac/roles/{id}:
+        get:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_GetRole
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.GetRoleReply'
+        put:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_UpdateRole
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/rbac.api.enterprise.UpdateRoleReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.RBACRole'
+        delete:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_DeleteRole
+            parameters:
+                - name: id
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.DeleteRoleReply'
+    /v1/dashboard/api/rbac/test-permission:
+        post:
+            tags:
+                - EnterpriseRBAC
+            description: '---------- permission testing ----------'
+            operationId: EnterpriseRBAC_TestPermission
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/rbac.api.enterprise.TestPermissionReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.TestPermissionReply'
+    /v1/dashboard/api/rbac/workspace/apps/access-policies/{policyId}/bindings:
+        put:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_ReplaceWorkspaceAppAccessPolicyBindings
+            parameters:
+                - name: policyId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/rbac.api.enterprise.ReplaceWorkspaceAppAccessPolicyBindingsReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.AccessPolicyMatrixItem'
+    /v1/dashboard/api/rbac/workspace/apps/access-policies/{policyId}/member-bindings:
+        get:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_ListWorkspaceAppAccessPolicyMemberBindings
+            parameters:
+                - name: policyId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.ListAccessPolicyMemberBindingsReply'
+        put:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_ReplaceWorkspaceAppAccessPolicyMemberBindings
+            parameters:
+                - name: policyId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/rbac.api.enterprise.ReplaceWorkspaceAppAccessPolicyMemberBindingsReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.ListAccessPolicyMemberBindingsReply'
+    /v1/dashboard/api/rbac/workspace/apps/access-policies/{policyId}/role-bindings:
+        get:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_ListWorkspaceAppAccessPolicyRoleBindings
+            parameters:
+                - name: policyId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.ListAccessPolicyRoleBindingsReply'
+        put:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_ReplaceWorkspaceAppAccessPolicyRoleBindings
+            parameters:
+                - name: policyId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/rbac.api.enterprise.ReplaceWorkspaceAppAccessPolicyRoleBindingsReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.ListAccessPolicyRoleBindingsReply'
+    /v1/dashboard/api/rbac/workspace/apps/access-policy:
+        get:
+            tags:
+                - EnterpriseRBAC
+            description: |-
+                ---------- workspace-level access control (app) ----------
+
+                 Tenant-wide default Access Rules applied to every app that has not
+                 been given a per-resource override. Mirrors the per-app surface but
+                 attachments live in rbac_workspace_access_policies instead of
+                 rbac_resource_access_policies (PRD §3.3.3 / §3.3.5).
+            operationId: EnterpriseRBAC_GetWorkspaceAppAccessPolicyMatrix
+            parameters:
+                - name: workspaceId
+                  in: query
+                  schema:
+                    type: string
+                - name: pageNumber
+                  in: query
+                  description: Unspecified (0) is accepted and normalized server-side.
+                  schema:
+                    type: integer
+                    format: int32
+                - name: resultsPerPage
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: reverse
+                  in: query
+                  schema:
+                    type: boolean
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.GetWorkspaceAppAccessPolicyMatrixReply'
+    /v1/dashboard/api/rbac/workspace/datasets/access-policies/{policyId}/bindings:
+        put:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_ReplaceWorkspaceDatasetAccessPolicyBindings
+            parameters:
+                - name: policyId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/rbac.api.enterprise.ReplaceWorkspaceDatasetAccessPolicyBindingsReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.AccessPolicyMatrixItem'
+    /v1/dashboard/api/rbac/workspace/datasets/access-policies/{policyId}/member-bindings:
+        get:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_ListWorkspaceDatasetAccessPolicyMemberBindings
+            parameters:
+                - name: policyId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.ListAccessPolicyMemberBindingsReply'
+        put:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_ReplaceWorkspaceDatasetAccessPolicyMemberBindings
+            parameters:
+                - name: policyId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/rbac.api.enterprise.ReplaceWorkspaceDatasetAccessPolicyMemberBindingsReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.ListAccessPolicyMemberBindingsReply'
+    /v1/dashboard/api/rbac/workspace/datasets/access-policies/{policyId}/role-bindings:
+        get:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_ListWorkspaceDatasetAccessPolicyRoleBindings
+            parameters:
+                - name: policyId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.ListAccessPolicyRoleBindingsReply'
+        put:
+            tags:
+                - EnterpriseRBAC
+            operationId: EnterpriseRBAC_ReplaceWorkspaceDatasetAccessPolicyRoleBindings
+            parameters:
+                - name: policyId
+                  in: path
+                  required: true
+                  schema:
+                    type: string
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/rbac.api.enterprise.ReplaceWorkspaceDatasetAccessPolicyRoleBindingsReq'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.ListAccessPolicyRoleBindingsReply'
+    /v1/dashboard/api/rbac/workspace/datasets/access-policy:
+        get:
+            tags:
+                - EnterpriseRBAC
+            description: '---------- workspace-level access control (dataset) ----------'
+            operationId: EnterpriseRBAC_GetWorkspaceDatasetAccessPolicyMatrix
+            parameters:
+                - name: workspaceId
+                  in: query
+                  schema:
+                    type: string
+                - name: pageNumber
+                  in: query
+                  description: Unspecified (0) is accepted and normalized server-side.
+                  schema:
+                    type: integer
+                    format: int32
+                - name: resultsPerPage
+                  in: query
+                  schema:
+                    type: integer
+                    format: int32
+                - name: reverse
+                  in: query
+                  schema:
+                    type: boolean
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/rbac.api.enterprise.GetWorkspaceDatasetAccessPolicyMatrixReply'
+components:
+    schemas:
+        rbac.api.enterprise.AccessPolicy:
+            type: object
+            properties:
+                id:
+                    type: string
+                tenantId:
+                    type: string
+                resourceType:
+                    type: string
+                policyKey:
+                    type: string
+                name:
+                    type: string
+                description:
+                    type: string
+                permissionKeys:
+                    type: array
+                    items:
+                        type: string
+                isBuiltin:
+                    type: boolean
+                category:
+                    type: string
+                createdAt:
+                    type: string
+                updatedAt:
+                    type: string
+        rbac.api.enterprise.AccessPolicyMatrixItem:
+            type: object
+            properties:
+                policy:
+                    $ref: '#/components/schemas/rbac.api.enterprise.AccessPolicy'
+                roleIds:
+                    type: array
+                    items:
+                        type: string
+                accountIds:
+                    type: array
+                    items:
+                        type: string
+            description: |-
+                Access-policy matrix row for a single (resource, policy) pair. Returned
+                 by the per-app / per-dataset matrix endpoints so the UI can render the
+                 full "Roles / Members" matrix for ONE specific resource in one call.
+                 Policies that have never been attached to the resource still appear with
+                 empty role_ids / account_ids slices so the UI lists the full set of
+                 available access levels.
+        rbac.api.enterprise.AccessPolicyMemberBinding:
+            type: object
+            properties:
+                id:
+                    type: string
+                tenantId:
+                    type: string
+                accessPolicyId:
+                    type: string
+                resourceType:
+                    type: string
+                resourceId:
+                    type: string
+                    description: resource_id is the specific app/dataset this binding applies to.
+                accountId:
+                    type: string
+                createdAt:
+                    type: string
+        rbac.api.enterprise.AccessPolicyRoleBinding:
+            type: object
+            properties:
+                id:
+                    type: string
+                tenantId:
+                    type: string
+                accessPolicyId:
+                    type: string
+                resourceType:
+                    type: string
+                resourceId:
+                    type: string
+                    description: |-
+                        resource_id is the specific app/dataset this binding applies to
+                         (copied from the parent resource-access-policy attachment so the UI
+                         can use the DTO directly without a separate attachment lookup).
+                roleId:
+                    type: string
+                createdAt:
+                    type: string
+        rbac.api.enterprise.AccessPolicyTemplate:
+            type: object
+            properties:
+                id:
+                    type: string
+                resourceType:
+                    type: string
+                policyKey:
+                    type: string
+                name:
+                    type: string
+                description:
+                    type: string
+                permissionKeys:
+                    type: array
+                    items:
+                        type: string
+                isBuiltin:
+                    type: boolean
+                category:
+                    type: string
+                createdAt:
+                    type: string
+                updatedAt:
+                    type: string
+        rbac.api.enterprise.AccessPolicyTemplateRoleBinding:
+            type: object
+            properties:
+                id:
+                    type: string
+                accessPolicyTemplateId:
+                    type: string
+                roleTemplateId:
+                    type: string
+                createdAt:
+                    type: string
+        rbac.api.enterprise.CheckAccessReply:
+            type: object
+            properties:
+                allowed:
+                    type: boolean
+                scene:
+                    type: string
+                resourceType:
+                    type: string
+                resourceId:
+                    type: string
+                accountRoleIds:
+                    type: array
+                    items:
+                        type: string
+                matchedRoleIds:
+                    type: array
+                    items:
+                        type: string
+                reason:
+                    type: string
+        rbac.api.enterprise.CheckAccessReq:
+            type: object
+            properties:
+                scene:
+                    type: string
+                resourceType:
+                    type: string
+                resourceId:
+                    type: string
+                workspaceId:
+                    type: string
+        rbac.api.enterprise.CopyAccessPolicyReq:
+            type: object
+            properties:
+                id:
+                    type: string
+        rbac.api.enterprise.CopyAccessPolicyTemplateReq:
+            type: object
+            properties:
+                id:
+                    type: string
+        rbac.api.enterprise.CreateAccessPolicyReq:
+            type: object
+            properties:
+                resourceType:
+                    type: string
+                name:
+                    type: string
+                description:
+                    type: string
+                permissionKeys:
+                    type: array
+                    items:
+                        type: string
+                workspaceId:
+                    type: string
+        rbac.api.enterprise.CreateAccessPolicyTemplateReq:
+            type: object
+            properties:
+                resourceType:
+                    type: string
+                    description: 'Required: "app" or "dataset".'
+                name:
+                    type: string
+                description:
+                    type: string
+                permissionKeys:
+                    type: array
+                    items:
+                        type: string
+        rbac.api.enterprise.CreateRoleReq:
+            type: object
+            properties:
+                type:
+                    type: string
+                name:
+                    type: string
+                description:
+                    type: string
+                permissionKeys:
+                    type: array
+                    items:
+                        type: string
+                workspaceId:
+                    type: string
+        rbac.api.enterprise.CreateRoleTemplateReq:
+            type: object
+            properties:
+                type:
+                    type: string
+                name:
+                    type: string
+                description:
+                    type: string
+                permissionKeys:
+                    type: array
+                    items:
+                        type: string
+        rbac.api.enterprise.DeleteAccessPolicyReply:
+            type: object
+            properties:
+                message:
+                    type: string
+        rbac.api.enterprise.DeleteAccessPolicyTemplateReply:
+            type: object
+            properties:
+                message:
+                    type: string
+        rbac.api.enterprise.DeleteRoleReply:
+            type: object
+            properties:
+                message:
+                    type: string
+        rbac.api.enterprise.GetAppAccessPolicyMatrixReply:
+            type: object
+            properties:
+                appId:
+                    type: string
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/rbac.api.enterprise.AccessPolicyMatrixItem'
+        rbac.api.enterprise.GetDatasetAccessPolicyMatrixReply:
+            type: object
+            properties:
+                datasetId:
+                    type: string
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/rbac.api.enterprise.AccessPolicyMatrixItem'
+        rbac.api.enterprise.GetRolePermissionCatalogReply:
+            type: object
+            properties:
+                groups:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/rbac.api.enterprise.PermissionCatalogGroup'
+        rbac.api.enterprise.GetRoleReply:
+            type: object
+            properties:
+                role:
+                    $ref: '#/components/schemas/rbac.api.enterprise.RBACRole'
+        rbac.api.enterprise.GetRoleTemplateReply:
+            type: object
+            properties:
+                role:
+                    $ref: '#/components/schemas/rbac.api.enterprise.RBACRole'
+        rbac.api.enterprise.GetWorkspaceAppAccessPolicyMatrixReply:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/rbac.api.enterprise.AccessPolicyMatrixItem'
+                pagination:
+                    $ref: '#/components/schemas/pagination.Pagination'
+        rbac.api.enterprise.GetWorkspaceDatasetAccessPolicyMatrixReply:
+            type: object
+            properties:
+                items:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/rbac.api.enterprise.AccessPolicyMatrixItem'
+                pagination:
+                    $ref: '#/components/schemas/pagination.Pagination'
+        rbac.api.enterprise.ListAccessPoliciesReply:
+            type: object
+            properties:
+                data:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/rbac.api.enterprise.AccessPolicy'
+                pagination:
+                    $ref: '#/components/schemas/pagination.Pagination'
+        rbac.api.enterprise.ListAccessPolicyMemberBindingsReply:
+            type: object
+            properties:
+                data:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/rbac.api.enterprise.AccessPolicyMemberBinding'
+            description: |-
+                ListAccessPolicyMemberBindingsReply is the shared reply type for both
+                 per-app and per-dataset member-binding list/replace RPCs.
+        rbac.api.enterprise.ListAccessPolicyRoleBindingsReply:
+            type: object
+            properties:
+                data:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/rbac.api.enterprise.AccessPolicyRoleBinding'
+            description: |-
+                ListAccessPolicyRoleBindingsReply is the shared reply type for both
+                 per-app and per-dataset role-binding list/replace RPCs.
+        rbac.api.enterprise.ListAccessPolicyTemplateRoleBindingsReply:
+            type: object
+            properties:
+                data:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/rbac.api.enterprise.AccessPolicyTemplateRoleBinding'
+        rbac.api.enterprise.ListAccessPolicyTemplatesReply:
+            type: object
+            properties:
+                data:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/rbac.api.enterprise.AccessPolicyTemplate'
+                pagination:
+                    $ref: '#/components/schemas/pagination.Pagination'
+        rbac.api.enterprise.ListRoleTemplatesReply:
+            type: object
+            properties:
+                data:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/rbac.api.enterprise.RBACRole'
+                pagination:
+                    $ref: '#/components/schemas/pagination.Pagination'
+        rbac.api.enterprise.ListRolesReply:
+            type: object
+            properties:
+                data:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/rbac.api.enterprise.RBACRole'
+                pagination:
+                    $ref: '#/components/schemas/pagination.Pagination'
+        rbac.api.enterprise.PermissionCatalogGroup:
+            type: object
+            properties:
+                groupKey:
+                    type: string
+                groupName:
+                    type: string
+                permissions:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/rbac.api.enterprise.PermissionCatalogItem'
+                description:
+                    type: string
+        rbac.api.enterprise.PermissionCatalogItem:
+            type: object
+            properties:
+                key:
+                    type: string
+                name:
+                    type: string
+                description:
+                    type: string
+        rbac.api.enterprise.RBACRole:
+            type: object
+            properties:
+                id:
+                    type: string
+                type:
+                    type: string
+                name:
+                    type: string
+                description:
+                    type: string
+                isBuiltin:
+                    type: boolean
+                category:
+                    type: string
+                permissionKeys:
+                    type: array
+                    items:
+                        type: string
+        rbac.api.enterprise.ReplaceAccessPolicyTemplateRoleBindingsReq:
+            type: object
+            properties:
+                id:
+                    type: string
+                roleTemplateIds:
+                    type: array
+                    items:
+                        type: string
+        rbac.api.enterprise.ReplaceAppAccessPolicyBindingsReq:
+            type: object
+            properties:
+                appId:
+                    type: string
+                policyId:
+                    type: string
+                roleIds:
+                    type: array
+                    items:
+                        type: string
+                accountIds:
+                    type: array
+                    items:
+                        type: string
+        rbac.api.enterprise.ReplaceAppAccessPolicyMemberBindingsReq:
+            type: object
+            properties:
+                appId:
+                    type: string
+                policyId:
+                    type: string
+                accountIds:
+                    type: array
+                    items:
+                        type: string
+        rbac.api.enterprise.ReplaceAppAccessPolicyRoleBindingsReq:
+            type: object
+            properties:
+                appId:
+                    type: string
+                policyId:
+                    type: string
+                roleIds:
+                    type: array
+                    items:
+                        type: string
+        rbac.api.enterprise.ReplaceDatasetAccessPolicyBindingsReq:
+            type: object
+            properties:
+                datasetId:
+                    type: string
+                policyId:
+                    type: string
+                roleIds:
+                    type: array
+                    items:
+                        type: string
+                accountIds:
+                    type: array
+                    items:
+                        type: string
+        rbac.api.enterprise.ReplaceDatasetAccessPolicyMemberBindingsReq:
+            type: object
+            properties:
+                datasetId:
+                    type: string
+                policyId:
+                    type: string
+                accountIds:
+                    type: array
+                    items:
+                        type: string
+        rbac.api.enterprise.ReplaceDatasetAccessPolicyRoleBindingsReq:
+            type: object
+            properties:
+                datasetId:
+                    type: string
+                policyId:
+                    type: string
+                roleIds:
+                    type: array
+                    items:
+                        type: string
+        rbac.api.enterprise.ReplaceWorkspaceAppAccessPolicyBindingsReq:
+            type: object
+            properties:
+                policyId:
+                    type: string
+                roleIds:
+                    type: array
+                    items:
+                        type: string
+                accountIds:
+                    type: array
+                    items:
+                        type: string
+        rbac.api.enterprise.ReplaceWorkspaceAppAccessPolicyMemberBindingsReq:
+            type: object
+            properties:
+                policyId:
+                    type: string
+                accountIds:
+                    type: array
+                    items:
+                        type: string
+        rbac.api.enterprise.ReplaceWorkspaceAppAccessPolicyRoleBindingsReq:
+            type: object
+            properties:
+                policyId:
+                    type: string
+                roleIds:
+                    type: array
+                    items:
+                        type: string
+        rbac.api.enterprise.ReplaceWorkspaceDatasetAccessPolicyBindingsReq:
+            type: object
+            properties:
+                policyId:
+                    type: string
+                roleIds:
+                    type: array
+                    items:
+                        type: string
+                accountIds:
+                    type: array
+                    items:
+                        type: string
+        rbac.api.enterprise.ReplaceWorkspaceDatasetAccessPolicyMemberBindingsReq:
+            type: object
+            properties:
+                policyId:
+                    type: string
+                accountIds:
+                    type: array
+                    items:
+                        type: string
+        rbac.api.enterprise.ReplaceWorkspaceDatasetAccessPolicyRoleBindingsReq:
+            type: object
+            properties:
+                policyId:
+                    type: string
+                roleIds:
+                    type: array
+                    items:
+                        type: string
+        rbac.api.enterprise.TestPermissionReply:
+            type: object
+            properties:
+                allowed:
+                    type: boolean
+                scope:
+                    type: string
+                permissionKey:
+                    type: string
+                resourceType:
+                    type: string
+                resourceId:
+                    type: string
+                accountRoleIds:
+                    type: array
+                    items:
+                        type: string
+                matchedRoleIds:
+                    type: array
+                    items:
+                        type: string
+                matchedPolicyKeys:
+                    type: array
+                    items:
+                        type: string
+                reason:
+                    type: string
+        rbac.api.enterprise.TestPermissionReq:
+            type: object
+            properties:
+                accountId:
+                    type: string
+                scope:
+                    type: string
+                permissionKey:
+                    type: string
+                resourceType:
+                    type: string
+                resourceId:
+                    type: string
+                workspaceId:
+                    type: string
+        rbac.api.enterprise.UpdateAccessPolicyReq:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                description:
+                    type: string
+                permissionKeys:
+                    type: array
+                    items:
+                        type: string
+        rbac.api.enterprise.UpdateAccessPolicyTemplateReq:
+            type: object
+            properties:
+                id:
+                    type: string
+                name:
+                    type: string
+                description:
+                    type: string
+                permissionKeys:
+                    type: array
+                    items:
+                        type: string
+        rbac.api.enterprise.UpdateRoleReq:
+            type: object
+            properties:
+                id:
+                    type: string
+                type:
+                    type: string
+                name:
+                    type: string
+                description:
+                    type: string
+                permissionKeys:
+                    type: array
+                    items:
+                        type: string
+        rbac.api.enterprise.UpdateRoleTemplateReq:
+            type: object
+            properties:
+                id:
+                    type: string
+                type:
+                    type: string
+                name:
+                    type: string
+                description:
+                    type: string
+                permissionKeys:
+                    type: array
+                    items:
+                        type: string
+        pagination.Pagination:
+            type: object
+            properties:
+                totalCount:
+                    type: integer
+                    description: Total number of items
+                    format: int32
+                perPage:
+                    type: integer
+                    description: Number of items per page
+                    format: int32
+                currentPage:
+                    type: integer
+                    description: Current page number
+                    format: int32
+                totalPages:
+                    type: integer
+                    description: Total number of pages
+                    format: int32
+            description: Pagination ： Just for pagination by page
+tags:
+    - name: EnterpriseRBAC

@@ -1,0 +1,1167 @@
+syntax = "proto3";
+package rbac.api.enterprise;
+
+option go_package = "github.com/langgenius/rbac/pkg/apis/rbac/v1;v1";
+
+import "google/api/annotations.proto";
+import "validate/validate.proto";
+import "pagination/pagination.proto";
+
+service EnterpriseRBAC {
+  // ---------- permission catalog ----------
+  //
+  // GetRolePermissionCatalog returns the workspace-role function permission
+  // catalog. App, dataset and agent access-policy permission keys live in their own
+  // typed catalogs below so the UI can render the three matrices separately.
+  rpc GetRolePermissionCatalog(GetRolePermissionCatalogReq)
+      returns (GetRolePermissionCatalogReply) {
+    option (google.api.http) = {
+      get: "/v1/dashboard/api/rbac/role-permissions/catalog"
+    };
+  }
+  rpc GetAppRolePermissionCatalog(GetAppRolePermissionCatalogReq)
+      returns (GetRolePermissionCatalogReply) {
+    option (google.api.http) = {
+      get: "/v1/dashboard/api/rbac/role-permissions/catalog/app"
+    };
+  }
+  rpc GetDatasetRolePermissionCatalog(GetDatasetRolePermissionCatalogReq)
+      returns (GetRolePermissionCatalogReply) {
+    option (google.api.http) = {
+      get: "/v1/dashboard/api/rbac/role-permissions/catalog/dataset"
+    };
+  }
+  rpc GetAgentRolePermissionCatalog(GetAgentRolePermissionCatalogReq)
+      returns (GetRolePermissionCatalogReply) {
+    option (google.api.http) = {
+      get: "/v1/dashboard/api/rbac/role-permissions/catalog/agent"
+    };
+  }
+
+  // ---------- workspace roles ----------
+  rpc ListRoles(ListRolesReq)
+      returns (ListRolesReply) {
+    option (google.api.http) = {
+      get: "/v1/dashboard/api/rbac/roles"
+    };
+  }
+  rpc GetRole(GetRoleReq)
+      returns (GetRoleReply) {
+    option (google.api.http) = {
+      get: "/v1/dashboard/api/rbac/roles/{id}"
+    };
+  }
+  rpc CreateRole(CreateRoleReq)
+      returns (RBACRole) {
+    option (google.api.http) = {
+      post: "/v1/dashboard/api/rbac/roles"
+      body: "*"
+    };
+  }
+  rpc UpdateRole(UpdateRoleReq)
+      returns (RBACRole) {
+    option (google.api.http) = {
+      put: "/v1/dashboard/api/rbac/roles/{id}"
+      body: "*"
+    };
+  }
+  rpc CopyRole(CopyRoleReq)
+      returns (RBACRole) {
+    option (google.api.http) = {
+      post: "/v1/dashboard/api/rbac/roles/{id}/copy"
+      body: "*"
+    };
+  }
+  rpc DeleteRole(DeleteRoleReq)
+      returns (DeleteRoleReply) {
+    option (google.api.http) = {
+      delete: "/v1/dashboard/api/rbac/roles/{id}"
+    };
+  }
+
+  // ---------- global role templates ----------
+  //
+  // The by-id routes live under `/role-templates/items/{id}` rather than
+  // `/role-templates/{id}` so that sibling static sub-paths (historically
+  // `/role-templates/default-access-control`, and any future ones) never
+  // risk being swallowed by a greedy `{id}` wildcard.
+  rpc ListRoleTemplates(ListRoleTemplatesReq)
+      returns (ListRoleTemplatesReply) {
+    option (google.api.http) = {
+      get: "/v1/dashboard/api/rbac/role-templates"
+    };
+  }
+  rpc GetRoleTemplate(GetRoleTemplateReq)
+      returns (GetRoleTemplateReply) {
+    option (google.api.http) = {
+      get: "/v1/dashboard/api/rbac/role-templates/items/{id}"
+    };
+  }
+  rpc CreateRoleTemplate(CreateRoleTemplateReq)
+      returns (RBACRole) {
+    option (google.api.http) = {
+      post: "/v1/dashboard/api/rbac/role-templates"
+      body: "*"
+    };
+  }
+  rpc UpdateRoleTemplate(UpdateRoleTemplateReq)
+      returns (RBACRole) {
+    option (google.api.http) = {
+      put: "/v1/dashboard/api/rbac/role-templates/items/{id}"
+      body: "*"
+    };
+  }
+  rpc DeleteRoleTemplate(DeleteRoleTemplateReq)
+      returns (DeleteRoleReply) {
+    option (google.api.http) = {
+      delete: "/v1/dashboard/api/rbac/role-templates/items/{id}"
+    };
+  }
+
+  // ---------- access policies (tenant-level reusable buckets) ----------
+  //
+  // Access policies themselves ("Full access" / "Can edit" / etc.) are
+  // tenant-level reusable definitions: they describe WHICH permission keys
+  // a given access level grants, shared across every app / knowledge base
+  // in the workspace. The per-resource binding endpoints below are what
+  // actually attach a policy to a specific app, dataset or agent.
+  rpc ListAccessPolicies(ListAccessPoliciesReq)
+      returns (ListAccessPoliciesReply) {
+    option (google.api.http) = {
+      get: "/v1/dashboard/api/rbac/access-policies"
+    };
+  }
+  rpc GetAccessPolicy(GetAccessPolicyReq)
+      returns (AccessPolicy) {
+    option (google.api.http) = {
+      get: "/v1/dashboard/api/rbac/access-policies/{id}"
+    };
+  }
+  rpc CreateAccessPolicy(CreateAccessPolicyReq)
+      returns (AccessPolicy) {
+    option (google.api.http) = {
+      post: "/v1/dashboard/api/rbac/access-policies"
+      body: "*"
+    };
+  }
+  rpc UpdateAccessPolicy(UpdateAccessPolicyReq)
+      returns (AccessPolicy) {
+    option (google.api.http) = {
+      put: "/v1/dashboard/api/rbac/access-policies/{id}"
+      body: "*"
+    };
+  }
+  rpc CopyAccessPolicy(CopyAccessPolicyReq)
+      returns (AccessPolicy) {
+    option (google.api.http) = {
+      post: "/v1/dashboard/api/rbac/access-policies/{id}/copy"
+      body: "*"
+    };
+  }
+  rpc DeleteAccessPolicy(DeleteAccessPolicyReq)
+      returns (DeleteAccessPolicyReply) {
+    option (google.api.http) = {
+      delete: "/v1/dashboard/api/rbac/access-policies/{id}"
+    };
+  }
+
+  // ---------- per-app access control ----------
+  //
+  // These routes drive the "App Access Config" panel in the UI: each is
+  // scoped to ONE specific app, and the role/member bindings stored in
+  // the DB carry this app_id so that different apps can independently
+  // map the same role to different access policies.
+  rpc GetAppAccessPolicyMatrix(GetAppAccessPolicyMatrixReq)
+      returns (GetAppAccessPolicyMatrixReply) {
+    option (google.api.http) = {
+      get: "/v1/dashboard/api/rbac/apps/{app_id}/access-policy"
+    };
+  }
+  rpc ListAppAccessPolicyRoleBindings(ListAppAccessPolicyRoleBindingsReq)
+      returns (ListAccessPolicyRoleBindingsReply) {
+    option (google.api.http) = {
+      get: "/v1/dashboard/api/rbac/apps/{app_id}/access-policies/{policy_id}/role-bindings"
+    };
+  }
+  rpc ReplaceAppAccessPolicyRoleBindings(ReplaceAppAccessPolicyRoleBindingsReq)
+      returns (ListAccessPolicyRoleBindingsReply) {
+    option (google.api.http) = {
+      put: "/v1/dashboard/api/rbac/apps/{app_id}/access-policies/{policy_id}/role-bindings"
+      body: "*"
+    };
+  }
+  rpc ListAppAccessPolicyMemberBindings(ListAppAccessPolicyMemberBindingsReq)
+      returns (ListAccessPolicyMemberBindingsReply) {
+    option (google.api.http) = {
+      get: "/v1/dashboard/api/rbac/apps/{app_id}/access-policies/{policy_id}/member-bindings"
+    };
+  }
+  rpc ReplaceAppAccessPolicyMemberBindings(ReplaceAppAccessPolicyMemberBindingsReq)
+      returns (ListAccessPolicyMemberBindingsReply) {
+    option (google.api.http) = {
+      put: "/v1/dashboard/api/rbac/apps/{app_id}/access-policies/{policy_id}/member-bindings"
+      body: "*"
+    };
+  }
+  rpc ReplaceAppAccessPolicyBindings(ReplaceAppAccessPolicyBindingsReq)
+      returns (AccessPolicyMatrixItem) {
+    option (google.api.http) = {
+      put: "/v1/dashboard/api/rbac/apps/{app_id}/access-policies/{policy_id}/bindings"
+      body: "*"
+    };
+  }
+
+  // ---------- per-dataset (knowledge base) access control ----------
+  //
+  // Mirror of the per-app routes for knowledge bases. The UI shows a
+  // "Knowledge Base Access Config" panel per dataset; each set of bindings
+  // is scoped to one dataset_id.
+  rpc GetDatasetAccessPolicyMatrix(GetDatasetAccessPolicyMatrixReq)
+      returns (GetDatasetAccessPolicyMatrixReply) {
+    option (google.api.http) = {
+      get: "/v1/dashboard/api/rbac/datasets/{dataset_id}/access-policy"
+    };
+  }
+  rpc ListDatasetAccessPolicyRoleBindings(ListDatasetAccessPolicyRoleBindingsReq)
+      returns (ListAccessPolicyRoleBindingsReply) {
+    option (google.api.http) = {
+      get: "/v1/dashboard/api/rbac/datasets/{dataset_id}/access-policies/{policy_id}/role-bindings"
+    };
+  }
+  rpc ReplaceDatasetAccessPolicyRoleBindings(ReplaceDatasetAccessPolicyRoleBindingsReq)
+      returns (ListAccessPolicyRoleBindingsReply) {
+    option (google.api.http) = {
+      put: "/v1/dashboard/api/rbac/datasets/{dataset_id}/access-policies/{policy_id}/role-bindings"
+      body: "*"
+    };
+  }
+  rpc ListDatasetAccessPolicyMemberBindings(ListDatasetAccessPolicyMemberBindingsReq)
+      returns (ListAccessPolicyMemberBindingsReply) {
+    option (google.api.http) = {
+      get: "/v1/dashboard/api/rbac/datasets/{dataset_id}/access-policies/{policy_id}/member-bindings"
+    };
+  }
+  rpc ReplaceDatasetAccessPolicyMemberBindings(ReplaceDatasetAccessPolicyMemberBindingsReq)
+      returns (ListAccessPolicyMemberBindingsReply) {
+    option (google.api.http) = {
+      put: "/v1/dashboard/api/rbac/datasets/{dataset_id}/access-policies/{policy_id}/member-bindings"
+      body: "*"
+    };
+  }
+  rpc ReplaceDatasetAccessPolicyBindings(ReplaceDatasetAccessPolicyBindingsReq)
+      returns (AccessPolicyMatrixItem) {
+    option (google.api.http) = {
+      put: "/v1/dashboard/api/rbac/datasets/{dataset_id}/access-policies/{policy_id}/bindings"
+      body: "*"
+    };
+  }
+
+  // ---------- per-agent access control ----------
+  rpc GetAgentAccessPolicyMatrix(GetAgentAccessPolicyMatrixReq)
+      returns (GetAgentAccessPolicyMatrixReply) {
+    option (google.api.http) = {
+      get: "/v1/dashboard/api/rbac/agents/{agent_id}/access-policy"
+    };
+  }
+  rpc ListAgentAccessPolicyRoleBindings(ListAgentAccessPolicyRoleBindingsReq)
+      returns (ListAccessPolicyRoleBindingsReply) {
+    option (google.api.http) = {
+      get: "/v1/dashboard/api/rbac/agents/{agent_id}/access-policies/{policy_id}/role-bindings"
+    };
+  }
+  rpc ReplaceAgentAccessPolicyRoleBindings(ReplaceAgentAccessPolicyRoleBindingsReq)
+      returns (ListAccessPolicyRoleBindingsReply) {
+    option (google.api.http) = {
+      put: "/v1/dashboard/api/rbac/agents/{agent_id}/access-policies/{policy_id}/role-bindings"
+      body: "*"
+    };
+  }
+  rpc ListAgentAccessPolicyMemberBindings(ListAgentAccessPolicyMemberBindingsReq)
+      returns (ListAccessPolicyMemberBindingsReply) {
+    option (google.api.http) = {
+      get: "/v1/dashboard/api/rbac/agents/{agent_id}/access-policies/{policy_id}/member-bindings"
+    };
+  }
+  rpc ReplaceAgentAccessPolicyMemberBindings(ReplaceAgentAccessPolicyMemberBindingsReq)
+      returns (ListAccessPolicyMemberBindingsReply) {
+    option (google.api.http) = {
+      put: "/v1/dashboard/api/rbac/agents/{agent_id}/access-policies/{policy_id}/member-bindings"
+      body: "*"
+    };
+  }
+  rpc ReplaceAgentAccessPolicyBindings(ReplaceAgentAccessPolicyBindingsReq)
+      returns (AccessPolicyMatrixItem) {
+    option (google.api.http) = {
+      put: "/v1/dashboard/api/rbac/agents/{agent_id}/access-policies/{policy_id}/bindings"
+      body: "*"
+    };
+  }
+
+  // ---------- access policy templates ----------
+  //
+  // System-wide blueprints seeded into every tenant on bootstrap. resource_type
+  // is passed as a query param (list) or body field (create), consistent
+  // with the `/access-policies` CRUD set. Single-item Get/Update/Delete
+  // live under `/items/{id}` since the id already identifies resource_type.
+  rpc ListAccessPolicyTemplates(ListAccessPolicyTemplatesReq)
+      returns (ListAccessPolicyTemplatesReply) {
+    option (google.api.http) = {
+      get: "/v1/dashboard/api/rbac/access-policy-templates"
+    };
+  }
+  rpc CreateAccessPolicyTemplate(CreateAccessPolicyTemplateReq)
+      returns (AccessPolicyTemplate) {
+    option (google.api.http) = {
+      post: "/v1/dashboard/api/rbac/access-policy-templates"
+      body: "*"
+    };
+  }
+  rpc GetAccessPolicyTemplate(GetAccessPolicyTemplateReq)
+      returns (AccessPolicyTemplate) {
+    option (google.api.http) = {
+      get: "/v1/dashboard/api/rbac/access-policy-templates/items/{id}"
+    };
+  }
+  rpc UpdateAccessPolicyTemplate(UpdateAccessPolicyTemplateReq)
+      returns (AccessPolicyTemplate) {
+    option (google.api.http) = {
+      put: "/v1/dashboard/api/rbac/access-policy-templates/items/{id}"
+      body: "*"
+    };
+  }
+  rpc CopyAccessPolicyTemplate(CopyAccessPolicyTemplateReq)
+      returns (AccessPolicyTemplate) {
+    option (google.api.http) = {
+      post: "/v1/dashboard/api/rbac/access-policy-templates/items/{id}/copy"
+      body: "*"
+    };
+  }
+  rpc DeleteAccessPolicyTemplate(DeleteAccessPolicyTemplateReq)
+      returns (DeleteAccessPolicyTemplateReply) {
+    option (google.api.http) = {
+      delete: "/v1/dashboard/api/rbac/access-policy-templates/items/{id}"
+    };
+  }
+
+  // ---------- access policy template default role bindings ----------
+  //
+  // Admin console: for each access policy template, attach a set of
+  // default role_ids. When a new tenant is bootstrapped, these bindings
+  // are copied into the tenant's workspace-level Access Rules so every
+  // new workspace inherits the same default "policy -> roles" mapping
+  // (PRD §3.2.4).
+  rpc ListAccessPolicyTemplateRoleBindings(ListAccessPolicyTemplateRoleBindingsReq)
+      returns (ListAccessPolicyTemplateRoleBindingsReply) {
+    option (google.api.http) = {
+      get: "/v1/dashboard/api/rbac/access-policy-templates/items/{id}/role-bindings"
+    };
+  }
+  rpc BatchListAccessPolicyTemplateRoleBindings(BatchListAccessPolicyTemplateRoleBindingsReq)
+      returns (BatchListAccessPolicyTemplateRoleBindingsReply) {
+    option (google.api.http) = {
+      post: "/v1/dashboard/api/rbac/access-policy-templates/role-bindings/batch"
+      body: "*"
+    };
+  }
+  rpc ReplaceAccessPolicyTemplateRoleBindings(ReplaceAccessPolicyTemplateRoleBindingsReq)
+      returns (ListAccessPolicyTemplateRoleBindingsReply) {
+    option (google.api.http) = {
+      put: "/v1/dashboard/api/rbac/access-policy-templates/items/{id}/role-bindings"
+      body: "*"
+    };
+  }
+
+  // ---------- workspace-level access control (app) ----------
+  //
+  // Tenant-wide default Access Rules applied to every app that has not
+  // been given a per-resource override. Mirrors the per-app surface but
+  // attachments live in rbac_workspace_access_policies instead of
+  // rbac_resource_access_policies (PRD §3.3.3 / §3.3.5).
+  rpc GetWorkspaceAppAccessPolicyMatrix(GetWorkspaceAppAccessPolicyMatrixReq)
+      returns (GetWorkspaceAppAccessPolicyMatrixReply) {
+    option (google.api.http) = {
+      get: "/v1/dashboard/api/rbac/workspace/apps/access-policy"
+    };
+  }
+  rpc ListWorkspaceAppAccessPolicyRoleBindings(ListWorkspaceAppAccessPolicyRoleBindingsReq)
+      returns (ListAccessPolicyRoleBindingsReply) {
+    option (google.api.http) = {
+      get: "/v1/dashboard/api/rbac/workspace/apps/access-policies/{policy_id}/role-bindings"
+    };
+  }
+  rpc ReplaceWorkspaceAppAccessPolicyRoleBindings(ReplaceWorkspaceAppAccessPolicyRoleBindingsReq)
+      returns (ListAccessPolicyRoleBindingsReply) {
+    option (google.api.http) = {
+      put: "/v1/dashboard/api/rbac/workspace/apps/access-policies/{policy_id}/role-bindings"
+      body: "*"
+    };
+  }
+  rpc ListWorkspaceAppAccessPolicyMemberBindings(ListWorkspaceAppAccessPolicyMemberBindingsReq)
+      returns (ListAccessPolicyMemberBindingsReply) {
+    option (google.api.http) = {
+      get: "/v1/dashboard/api/rbac/workspace/apps/access-policies/{policy_id}/member-bindings"
+    };
+  }
+  rpc ReplaceWorkspaceAppAccessPolicyMemberBindings(ReplaceWorkspaceAppAccessPolicyMemberBindingsReq)
+      returns (ListAccessPolicyMemberBindingsReply) {
+    option (google.api.http) = {
+      put: "/v1/dashboard/api/rbac/workspace/apps/access-policies/{policy_id}/member-bindings"
+      body: "*"
+    };
+  }
+  rpc ReplaceWorkspaceAppAccessPolicyBindings(ReplaceWorkspaceAppAccessPolicyBindingsReq)
+      returns (AccessPolicyMatrixItem) {
+    option (google.api.http) = {
+      put: "/v1/dashboard/api/rbac/workspace/apps/access-policies/{policy_id}/bindings"
+      body: "*"
+    };
+  }
+
+  // ---------- workspace-level access control (dataset) ----------
+  rpc GetWorkspaceDatasetAccessPolicyMatrix(GetWorkspaceDatasetAccessPolicyMatrixReq)
+      returns (GetWorkspaceDatasetAccessPolicyMatrixReply) {
+    option (google.api.http) = {
+      get: "/v1/dashboard/api/rbac/workspace/datasets/access-policy"
+    };
+  }
+  rpc ListWorkspaceDatasetAccessPolicyRoleBindings(ListWorkspaceDatasetAccessPolicyRoleBindingsReq)
+      returns (ListAccessPolicyRoleBindingsReply) {
+    option (google.api.http) = {
+      get: "/v1/dashboard/api/rbac/workspace/datasets/access-policies/{policy_id}/role-bindings"
+    };
+  }
+  rpc ReplaceWorkspaceDatasetAccessPolicyRoleBindings(ReplaceWorkspaceDatasetAccessPolicyRoleBindingsReq)
+      returns (ListAccessPolicyRoleBindingsReply) {
+    option (google.api.http) = {
+      put: "/v1/dashboard/api/rbac/workspace/datasets/access-policies/{policy_id}/role-bindings"
+      body: "*"
+    };
+  }
+  rpc ListWorkspaceDatasetAccessPolicyMemberBindings(ListWorkspaceDatasetAccessPolicyMemberBindingsReq)
+      returns (ListAccessPolicyMemberBindingsReply) {
+    option (google.api.http) = {
+      get: "/v1/dashboard/api/rbac/workspace/datasets/access-policies/{policy_id}/member-bindings"
+    };
+  }
+  rpc ReplaceWorkspaceDatasetAccessPolicyMemberBindings(ReplaceWorkspaceDatasetAccessPolicyMemberBindingsReq)
+      returns (ListAccessPolicyMemberBindingsReply) {
+    option (google.api.http) = {
+      put: "/v1/dashboard/api/rbac/workspace/datasets/access-policies/{policy_id}/member-bindings"
+      body: "*"
+    };
+  }
+  rpc ReplaceWorkspaceDatasetAccessPolicyBindings(ReplaceWorkspaceDatasetAccessPolicyBindingsReq)
+      returns (AccessPolicyMatrixItem) {
+    option (google.api.http) = {
+      put: "/v1/dashboard/api/rbac/workspace/datasets/access-policies/{policy_id}/bindings"
+      body: "*"
+    };
+  }
+
+  // ---------- workspace-level access control (agent) ----------
+  rpc GetWorkspaceAgentAccessPolicyMatrix(GetWorkspaceAgentAccessPolicyMatrixReq)
+      returns (GetWorkspaceAgentAccessPolicyMatrixReply) {
+    option (google.api.http) = {
+      get: "/v1/dashboard/api/rbac/workspace/agents/access-policy"
+    };
+  }
+  rpc ListWorkspaceAgentAccessPolicyRoleBindings(ListWorkspaceAgentAccessPolicyRoleBindingsReq)
+      returns (ListAccessPolicyRoleBindingsReply) {
+    option (google.api.http) = {
+      get: "/v1/dashboard/api/rbac/workspace/agents/access-policies/{policy_id}/role-bindings"
+    };
+  }
+  rpc ReplaceWorkspaceAgentAccessPolicyRoleBindings(ReplaceWorkspaceAgentAccessPolicyRoleBindingsReq)
+      returns (ListAccessPolicyRoleBindingsReply) {
+    option (google.api.http) = {
+      put: "/v1/dashboard/api/rbac/workspace/agents/access-policies/{policy_id}/role-bindings"
+      body: "*"
+    };
+  }
+  rpc ListWorkspaceAgentAccessPolicyMemberBindings(ListWorkspaceAgentAccessPolicyMemberBindingsReq)
+      returns (ListAccessPolicyMemberBindingsReply) {
+    option (google.api.http) = {
+      get: "/v1/dashboard/api/rbac/workspace/agents/access-policies/{policy_id}/member-bindings"
+    };
+  }
+  rpc ReplaceWorkspaceAgentAccessPolicyMemberBindings(ReplaceWorkspaceAgentAccessPolicyMemberBindingsReq)
+      returns (ListAccessPolicyMemberBindingsReply) {
+    option (google.api.http) = {
+      put: "/v1/dashboard/api/rbac/workspace/agents/access-policies/{policy_id}/member-bindings"
+      body: "*"
+    };
+  }
+  rpc ReplaceWorkspaceAgentAccessPolicyBindings(ReplaceWorkspaceAgentAccessPolicyBindingsReq)
+      returns (AccessPolicyMatrixItem) {
+    option (google.api.http) = {
+      put: "/v1/dashboard/api/rbac/workspace/agents/access-policies/{policy_id}/bindings"
+      body: "*"
+    };
+  }
+
+  // ---------- permission testing ----------
+  rpc TestPermission(TestPermissionReq)
+      returns (TestPermissionReply) {
+    option (google.api.http) = {
+      post: "/v1/dashboard/api/rbac/test-permission"
+      body: "*"
+    };
+  }
+  rpc CheckAccess(CheckAccessReq)
+      returns (CheckAccessReply) {
+    option (google.api.http) = {
+      post: "/v1/dashboard/api/rbac/check-access"
+      body: "*"
+    };
+  }
+}
+
+// ---------- catalog ----------
+
+message PermissionCatalogItem {
+  string key = 1;
+  string name = 2;
+  string description = 3;
+}
+
+message PermissionCatalogGroup {
+  string group_key = 1;
+  string group_name = 2;
+  repeated PermissionCatalogItem permissions = 3;
+  string description = 4;
+}
+
+message GetRolePermissionCatalogReq {
+  bool billing_enabled = 1;
+}
+message GetAppRolePermissionCatalogReq {}
+message GetDatasetRolePermissionCatalogReq {}
+message GetAgentRolePermissionCatalogReq {}
+
+message GetRolePermissionCatalogReply {
+  repeated PermissionCatalogGroup groups = 1;
+}
+
+// ---------- roles ----------
+
+message RBACRole {
+  string id = 1;
+  string type = 2;
+  string name = 3;
+  string description = 4;
+  bool is_builtin = 5;
+  string category = 6;
+  repeated string permission_keys = 7;
+  // stable name for built-in roles
+  // could be used to map legacy roles
+  string role_tag = 8;
+}
+
+message ListRolesReq {
+  // Unspecified (0) is accepted and normalized server-side: page_number
+  // defaults to 1 and results_per_page to an internal default.
+  int32 page_number = 1 [(validate.rules).int32 = { gte: 0 }];
+  int32 results_per_page = 2 [(validate.rules).int32 = { gte: 0, lte: 100 }];
+  bool reverse = 3;
+  string workspace_id = 4;
+  optional bool include_owner = 5;
+}
+
+message ListRolesReply {
+  repeated RBACRole data = 1;
+  pagination.Pagination pagination = 2;
+}
+
+message GetRoleReq {
+  string id = 1;
+}
+
+message GetRoleReply {
+  RBACRole role = 1;
+}
+
+message CreateRoleReq {
+  string type = 1;
+  string name = 2;
+  string description = 3;
+  repeated string permission_keys = 4;
+  string workspace_id = 5;
+}
+
+message UpdateRoleReq {
+  string id = 1;
+  string type = 2;
+  string name = 3;
+  string description = 4;
+  repeated string permission_keys = 5;
+}
+
+message CopyRoleReq {
+  string id = 1;
+}
+
+message DeleteRoleReq {
+  string id = 1;
+}
+
+message DeleteRoleReply {
+  string message = 1;
+}
+
+// ---------- role templates ----------
+
+message ListRoleTemplatesReq {
+  // Unspecified (0) is accepted and normalized server-side.
+  int32 page_number = 1 [(validate.rules).int32 = { gte: 0 }];
+  int32 results_per_page = 2 [(validate.rules).int32 = { gte: 0, lte: 100 }];
+  bool reverse = 3;
+  bool billing_enabled = 4;
+}
+
+message ListRoleTemplatesReply {
+  repeated RBACRole data = 1;
+  pagination.Pagination pagination = 2;
+}
+
+message GetRoleTemplateReq {
+  string id = 1;
+  bool billing_enabled = 2;
+}
+
+message GetRoleTemplateReply {
+  RBACRole role = 1;
+}
+
+message CreateRoleTemplateReq {
+  string type = 1;
+  string name = 2;
+  string description = 3;
+  repeated string permission_keys = 4;
+}
+
+message UpdateRoleTemplateReq {
+  string id = 1;
+  string type = 2;
+  string name = 3;
+  string description = 4;
+  repeated string permission_keys = 5;
+}
+
+message DeleteRoleTemplateReq {
+  string id = 1;
+}
+
+// ---------- access policies ----------
+
+message AccessPolicy {
+  string id = 1;
+  string tenant_id = 2;
+  string resource_type = 3;
+  string policy_key = 4;
+  string name = 5;
+  string description = 6;
+  repeated string permission_keys = 7;
+  bool is_builtin = 8;
+  string category = 9;
+  int64 created_at = 10;
+  int64 updated_at = 11;
+}
+
+message AccessPolicyRoleBinding {
+  string id = 1;
+  string tenant_id = 2;
+  string access_policy_id = 3;
+  string resource_type = 4;
+  // resource_id is the specific app/dataset/agent this binding applies to
+  // (copied from the parent resource-access-policy attachment so the UI
+  // can use the DTO directly without a separate attachment lookup).
+  string resource_id = 5;
+  string role_id = 6;
+  string role_name = 7;
+  int64 created_at = 8;
+  bool is_locked = 9;
+}
+
+message AccessPolicyMemberBinding {
+  string id = 1;
+  string tenant_id = 2;
+  string access_policy_id = 3;
+  string resource_type = 4;
+  // resource_id is the specific app/dataset/agent this binding applies to.
+  string resource_id = 5;
+  string account_id = 6;
+  string account_name = 7;
+  int64 created_at = 8;
+  bool is_locked = 9;
+}
+
+message ListAccessPoliciesReq {
+  // resource_type: "", "app", "dataset", or "agent". Empty returns all.
+  string resource_type = 1;
+  // Unspecified (0) is accepted and normalized server-side.
+  int32 page_number = 2 [(validate.rules).int32 = { gte: 0 }];
+  int32 results_per_page = 3 [(validate.rules).int32 = { gte: 0, lte: 100 }];
+  bool reverse = 4;
+  string workspace_id = 5;
+}
+
+message ListAccessPoliciesReply {
+  repeated AccessPolicy data = 1;
+  pagination.Pagination pagination = 2;
+}
+
+message GetAccessPolicyReq {
+  string id = 1;
+}
+
+message CreateAccessPolicyReq {
+  string resource_type = 1;
+  string name = 2;
+  string description = 3;
+  repeated string permission_keys = 4;
+  string workspace_id = 5;
+}
+
+message UpdateAccessPolicyReq {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  repeated string permission_keys = 4;
+}
+
+message CopyAccessPolicyReq {
+  string id = 1;
+}
+
+message DeleteAccessPolicyReq {
+  string id = 1;
+}
+
+message DeleteAccessPolicyReply {
+  string message = 1;
+}
+
+// ListAccessPolicyRoleBindingsReply is the shared reply type for resource
+// role-binding list/replace RPCs.
+message ListAccessPolicyRoleBindingsReply {
+  repeated AccessPolicyRoleBinding data = 1;
+}
+
+// ListAccessPolicyMemberBindingsReply is the shared reply type for resource
+// member-binding list/replace RPCs.
+message ListAccessPolicyMemberBindingsReply {
+  repeated AccessPolicyMemberBinding data = 1;
+}
+
+// Access-policy matrix row for a single (resource, policy) pair. Returned
+// by per-resource matrix endpoints so the UI can render the
+// full "Roles / Members" matrix for ONE specific resource in one call.
+// Policies that have never been attached to the resource still appear with
+// empty roles / accounts arrays so the UI lists the full set of available
+// access levels.
+message AccessPolicyRoleRef {
+  string role_id = 1;
+  string role_name = 2;
+  string binding_id = 3;
+  bool is_locked = 4;
+}
+
+message AccessPolicyAccountRef {
+  string account_id = 1;
+  string account_name = 2;
+  string binding_id = 3;
+  bool is_locked = 4;
+}
+
+message AccessPolicyMatrixItem {
+  AccessPolicy policy = 1;
+  repeated AccessPolicyRoleRef roles = 2;
+  repeated AccessPolicyAccountRef accounts = 3;
+}
+
+message AccessPolicyBindingStateReply {
+  string binding_id = 1;
+  bool is_locked = 2;
+}
+
+// ---------- per-app ----------
+
+message GetAppAccessPolicyMatrixReq {
+  string app_id = 1;
+}
+
+message GetAppAccessPolicyMatrixReply {
+  string app_id = 1;
+  repeated AccessPolicyMatrixItem items = 2;
+}
+
+message ListAppAccessPolicyRoleBindingsReq {
+  string app_id = 1;
+  string policy_id = 2;
+}
+
+message ReplaceAppAccessPolicyRoleBindingsReq {
+  string app_id = 1;
+  string policy_id = 2;
+  repeated string role_ids = 3;
+}
+
+message ListAppAccessPolicyMemberBindingsReq {
+  string app_id = 1;
+  string policy_id = 2;
+}
+
+message ReplaceAppAccessPolicyMemberBindingsReq {
+  string app_id = 1;
+  string policy_id = 2;
+  repeated string account_ids = 3;
+}
+
+message ReplaceAppAccessPolicyBindingsReq {
+  string app_id = 1;
+  string policy_id = 2;
+  repeated string role_ids = 3;
+  repeated string account_ids = 4;
+}
+
+// ---------- per-dataset (knowledge base) ----------
+
+message GetDatasetAccessPolicyMatrixReq {
+  string dataset_id = 1;
+}
+
+message GetDatasetAccessPolicyMatrixReply {
+  string dataset_id = 1;
+  repeated AccessPolicyMatrixItem items = 2;
+}
+
+message ListDatasetAccessPolicyRoleBindingsReq {
+  string dataset_id = 1;
+  string policy_id = 2;
+}
+
+message ReplaceDatasetAccessPolicyRoleBindingsReq {
+  string dataset_id = 1;
+  string policy_id = 2;
+  repeated string role_ids = 3;
+}
+
+message ListDatasetAccessPolicyMemberBindingsReq {
+  string dataset_id = 1;
+  string policy_id = 2;
+}
+
+message ReplaceDatasetAccessPolicyMemberBindingsReq {
+  string dataset_id = 1;
+  string policy_id = 2;
+  repeated string account_ids = 3;
+}
+
+message ReplaceDatasetAccessPolicyBindingsReq {
+  string dataset_id = 1;
+  string policy_id = 2;
+  repeated string role_ids = 3;
+  repeated string account_ids = 4;
+}
+
+// ---------- per-agent ----------
+
+message GetAgentAccessPolicyMatrixReq {
+  string agent_id = 1;
+}
+
+message GetAgentAccessPolicyMatrixReply {
+  string agent_id = 1;
+  repeated AccessPolicyMatrixItem items = 2;
+}
+
+message ListAgentAccessPolicyRoleBindingsReq {
+  string agent_id = 1;
+  string policy_id = 2;
+}
+
+message ReplaceAgentAccessPolicyRoleBindingsReq {
+  string agent_id = 1;
+  string policy_id = 2;
+  repeated string role_ids = 3;
+}
+
+message ListAgentAccessPolicyMemberBindingsReq {
+  string agent_id = 1;
+  string policy_id = 2;
+}
+
+message ReplaceAgentAccessPolicyMemberBindingsReq {
+  string agent_id = 1;
+  string policy_id = 2;
+  repeated string account_ids = 3;
+}
+
+message ReplaceAgentAccessPolicyBindingsReq {
+  string agent_id = 1;
+  string policy_id = 2;
+  repeated string role_ids = 3;
+  repeated string account_ids = 4;
+}
+
+message LockAccessPolicyBindingReq {
+  string binding_id = 1;
+}
+
+message UnlockAccessPolicyBindingReq {
+  string binding_id = 1;
+}
+
+// ---------- access policy templates ----------
+
+message AccessPolicyTemplate {
+  string id = 1;
+  string resource_type = 2;
+  string policy_key = 3;
+  string name = 4;
+  string description = 5;
+  repeated string permission_keys = 6;
+  bool is_builtin = 7;
+  string category = 8;
+  int64 created_at = 9;
+  int64 updated_at = 10;
+}
+
+message ListAccessPolicyTemplatesReq {
+  // resource_type: "", "app", "dataset", or "agent". Empty returns all.
+  string resource_type = 1;
+  // Unspecified (0) is accepted and normalized server-side.
+  int32 page_number = 2 [(validate.rules).int32 = { gte: 0 }];
+  int32 results_per_page = 3 [(validate.rules).int32 = { gte: 0, lte: 100 }];
+  bool reverse = 4;
+}
+
+message ListAccessPolicyTemplatesReply {
+  repeated AccessPolicyTemplate data = 1;
+  pagination.Pagination pagination = 2;
+}
+
+message GetAccessPolicyTemplateReq {
+  string id = 1;
+}
+
+message CreateAccessPolicyTemplateReq {
+  // Required: "app", "dataset", or "agent".
+  string resource_type = 1;
+  string name = 2;
+  string description = 3;
+  repeated string permission_keys = 4;
+}
+
+message UpdateAccessPolicyTemplateReq {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  repeated string permission_keys = 4;
+}
+
+message CopyAccessPolicyTemplateReq {
+  string id = 1;
+}
+
+message DeleteAccessPolicyTemplateReq {
+  string id = 1;
+}
+
+message DeleteAccessPolicyTemplateReply {
+  string message = 1;
+}
+
+// ---------- access policy template role bindings (admin console default) ----------
+
+message AccessPolicyTemplateRoleBinding {
+  string id = 1;
+  string access_policy_template_id = 2;
+  string role_template_id = 3;
+  string role_template_name = 4;
+  int64 created_at = 5;
+}
+
+message ListAccessPolicyTemplateRoleBindingsReq {
+  string id = 1;
+}
+
+message BatchListAccessPolicyTemplateRoleBindingsReq {
+  repeated string ids = 1;
+}
+
+message ReplaceAccessPolicyTemplateRoleBindingsReq {
+  string id = 1;
+  repeated string role_template_ids = 2;
+}
+
+message ListAccessPolicyTemplateRoleBindingsReply {
+  repeated AccessPolicyTemplateRoleBinding data = 1;
+}
+
+message AccessPolicyTemplateRoleBindingsGroup {
+  string access_policy_template_id = 1;
+  repeated AccessPolicyTemplateRoleBinding data = 2;
+}
+
+message BatchListAccessPolicyTemplateRoleBindingsReply {
+  repeated AccessPolicyTemplateRoleBindingsGroup items = 1;
+}
+
+// ---------- workspace-level access control ----------
+//
+// Tenant-wide default Access Rules. The matrix endpoint lists every
+// access policy of the given resource_type together with the workspace
+// role_ids / account_ids bound to it. Per-resource overrides (see the
+// rbac_resource_access_policies-backed routes) win over these defaults.
+
+message GetWorkspaceAppAccessPolicyMatrixReq {
+  string workspace_id = 1;
+  // Unspecified (0) is accepted and normalized server-side.
+  int32 page_number = 2 [(validate.rules).int32 = { gte: 0 }];
+  int32 results_per_page = 3 [(validate.rules).int32 = { gte: 0, lte: 100 }];
+  bool reverse = 4;
+}
+
+message GetWorkspaceAppAccessPolicyMatrixReply {
+  repeated AccessPolicyMatrixItem items = 1;
+  pagination.Pagination pagination = 2;
+}
+
+message ListWorkspaceAppAccessPolicyRoleBindingsReq {
+  string policy_id = 1;
+}
+
+message ReplaceWorkspaceAppAccessPolicyRoleBindingsReq {
+  string policy_id = 1;
+  repeated string role_ids = 2;
+}
+
+message ListWorkspaceAppAccessPolicyMemberBindingsReq {
+  string policy_id = 1;
+}
+
+message ReplaceWorkspaceAppAccessPolicyMemberBindingsReq {
+  string policy_id = 1;
+  repeated string account_ids = 2;
+}
+
+message ReplaceWorkspaceAppAccessPolicyBindingsReq {
+  string policy_id = 1;
+  repeated string role_ids = 2;
+  repeated string account_ids = 3;
+}
+
+message GetWorkspaceDatasetAccessPolicyMatrixReq {
+  string workspace_id = 1;
+  // Unspecified (0) is accepted and normalized server-side.
+  int32 page_number = 2 [(validate.rules).int32 = { gte: 0 }];
+  int32 results_per_page = 3 [(validate.rules).int32 = { gte: 0, lte: 100 }];
+  bool reverse = 4;
+}
+
+message GetWorkspaceDatasetAccessPolicyMatrixReply {
+  repeated AccessPolicyMatrixItem items = 1;
+  pagination.Pagination pagination = 2;
+}
+
+message ListWorkspaceDatasetAccessPolicyRoleBindingsReq {
+  string policy_id = 1;
+}
+
+message ReplaceWorkspaceDatasetAccessPolicyRoleBindingsReq {
+  string policy_id = 1;
+  repeated string role_ids = 2;
+}
+
+message ListWorkspaceDatasetAccessPolicyMemberBindingsReq {
+  string policy_id = 1;
+}
+
+message ReplaceWorkspaceDatasetAccessPolicyMemberBindingsReq {
+  string policy_id = 1;
+  repeated string account_ids = 2;
+}
+
+message ReplaceWorkspaceDatasetAccessPolicyBindingsReq {
+  string policy_id = 1;
+  repeated string role_ids = 2;
+  repeated string account_ids = 3;
+}
+
+message GetWorkspaceAgentAccessPolicyMatrixReq {
+  string workspace_id = 1;
+  // Unspecified (0) is accepted and normalized server-side.
+  int32 page_number = 2 [(validate.rules).int32 = { gte: 0 }];
+  int32 results_per_page = 3 [(validate.rules).int32 = { gte: 0, lte: 100 }];
+  bool reverse = 4;
+}
+
+message GetWorkspaceAgentAccessPolicyMatrixReply {
+  repeated AccessPolicyMatrixItem items = 1;
+  pagination.Pagination pagination = 2;
+}
+
+message ListWorkspaceAgentAccessPolicyRoleBindingsReq {
+  string policy_id = 1;
+}
+
+message ReplaceWorkspaceAgentAccessPolicyRoleBindingsReq {
+  string policy_id = 1;
+  repeated string role_ids = 2;
+}
+
+message ListWorkspaceAgentAccessPolicyMemberBindingsReq {
+  string policy_id = 1;
+}
+
+message ReplaceWorkspaceAgentAccessPolicyMemberBindingsReq {
+  string policy_id = 1;
+  repeated string account_ids = 2;
+}
+
+message ReplaceWorkspaceAgentAccessPolicyBindingsReq {
+  string policy_id = 1;
+  repeated string role_ids = 2;
+  repeated string account_ids = 3;
+}
+
+// ---------- permission test / check ----------
+
+message TestPermissionReq {
+  string account_id = 1;
+  string scope = 2;
+  string permission_key = 3;
+  string resource_type = 4;
+  string resource_id = 5;
+  string workspace_id = 6;
+}
+
+message TestPermissionReply {
+  bool allowed = 1;
+  string scope = 2;
+  string permission_key = 3;
+  string resource_type = 4;
+  string resource_id = 5;
+  repeated string account_role_ids = 6;
+  repeated string matched_role_ids = 7;
+  repeated string matched_policy_keys = 8;
+  string reason = 9;
+}
+
+message CheckAccessReq {
+  string scene = 1;
+  string resource_type = 2;
+  string resource_id = 3;
+  string workspace_id = 4;
+}
+
+message CheckAccessReply {
+  bool allowed = 1;
+  string scene = 2;
+  string resource_type = 3;
+  string resource_id = 4;
+  repeated string account_role_ids = 5;
+  repeated string matched_role_ids = 6;
+  string reason = 7;
+}

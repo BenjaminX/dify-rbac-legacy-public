@@ -1,0 +1,41 @@
+package errors
+
+import (
+	"github.com/go-kratos/kratos/v2/errors"
+	pb "github.com/langgenius/rbac/pkg/apis/enterprise/v1"
+)
+
+var (
+	ErrorInternal                                       = errors.InternalServer(pb.ErrorReason_INTERNAL.String(), "internal error")
+	ErrorInvalidArgument                                = errors.BadRequest(pb.ErrorReason_INVALID_ARGUMENT.String(), "invalid argument")
+	ErrorInvalidID                                      = errors.BadRequest(pb.ErrorReason_INVALID_UUID.String(), "invalid id")
+	ErrorInvalidToken                                   = errors.BadRequest(pb.ErrorReason_INVALID_TOKEN.String(), "invalid token")
+	ErrorInvalidRequestParameter                        = errors.BadRequest(pb.ErrorReason_INVALID_REQUEST_PARAMETER.String(), "invalid request parameter")
+	ErrorMissingRequiredParameter                       = errors.BadRequest(pb.ErrorReason_MISSING_REQUIRED_PARAMETER.String(), "missing required parameter")
+	ErrorUserUnauthenticated                            = errors.Unauthorized(pb.ErrorReason_USER_UNAUTHENTICATED.String(), "user unauthenticated")
+	ErrorWorkspaceAccessControlForbidden                = errors.Forbidden("WORKSPACE_ACCESS_CONTROL_FORBIDDEN", "no permission to access workspace access control")
+	ErrorWorkspaceNotFound                              = errors.NotFound(pb.ErrorReason_WORKSPACE_NOT_FOUND.String(), "workspace not found")
+	ErrorCurrentWorkspaceNotFound                       = errors.InternalServer("error", "current workspace not found")
+	ErrorTenantIdNotFound                               = errors.NotFound("tenant_id not found", "tenant id not found")
+	ErrorRBACRoleNotFound                               = errors.NotFound(pb.ErrorReason_RBAC_ROLE_NOT_FOUND.String(), "rbac role not found")
+	ErrorRBACRoleTemplateNotFound                       = errors.NotFound(pb.ErrorReason_RBAC_ROLE_TEMPLATE_NOT_FOUND.String(), "rbac role template not found")
+	ErrorRBACAccessPolicyNotFound                       = errors.NotFound(pb.ErrorReason_RBAC_ACCESS_POLICY_NOT_FOUND.String(), "rbac access policy not found")
+	ErrorRBACAccessPolicyTemplateNotFound               = errors.NotFound(pb.ErrorReason_RBAC_ACCESS_POLICY_NOT_FOUND.String(), "rbac access policy template not found")
+	ErrorRBACRoleAlreadyExists                          = errors.Conflict("RBAC_ROLE_ALREADY_EXISTS", "rbac role already exists")
+	ErrorRBACRoleTemplateAlreadyExists                  = errors.Conflict("RBAC_ROLE_TEMPLATE_ALREADY_EXISTS", "rbac role template already exists")
+	ErrorRBACAccessPolicyAlreadyExists                  = errors.Conflict("RBAC_ACCESS_POLICY_ALREADY_EXISTS", "rbac access policy already exists")
+	ErrorRBACAccessPolicyTemplateAlreadyExists          = errors.Conflict("RBAC_ACCESS_POLICY_TEMPLATE_ALREADY_EXISTS", "rbac access policy template already exists")
+	ErrorRBACRoleInUse                                  = errors.Conflict(pb.ErrorReason_RBAC_ROLE_IN_USE.String(), "rbac role is still referenced and cannot be deleted")
+	ErrorRBACRoleTemplateInUse                          = errors.Conflict(pb.ErrorReason_RBAC_ROLE_TEMPLATE_IN_USE.String(), "rbac role template is still referenced and cannot be deleted")
+	ErrorRBACAccessPolicyInUse                          = errors.Conflict(pb.ErrorReason_RBAC_ACCESS_POLICY_IN_USE.String(), "rbac access policy is still attached to resources and cannot be deleted")
+	ErrorRBACAccessPolicyTemplateInUse                  = errors.Conflict(pb.ErrorReason_RBAC_ACCESS_POLICY_TEMPLATE_IN_USE.String(), "rbac access policy template is still referenced and cannot be deleted")
+	ErrorRBACAccessPolicyBindingLocked                  = errors.Conflict("RBAC_ACCESS_POLICY_BINDING_LOCKED", "rbac access policy binding is locked and cannot be modified")
+	ErrorRBACAccessPolicyBindingNotFound                = errors.NotFound("RBAC_ACCESS_POLICY_BINDING_NOT_FOUND", "rbac access policy binding not found")
+	ErrorWorkspaceAlreadyHasOwner                       = errors.BadRequest(pb.ErrorReason_WORKSPACE_ALREADY_HAS_OWNER.String(), "workspace already has an owner")
+	ErrorRBACRoleBuiltinUpdateForbidden                 = errors.Forbidden("RBAC_ROLE_BUILTIN_UPDATE_FORBIDDEN", "rbac built-in role cannot be updated")
+	ErrorRBACRoleBuiltinDeleteForbidden                 = errors.Forbidden("RBAC_ROLE_BUILTIN_DELETE_FORBIDDEN", "rbac built-in role cannot be deleted")
+	ErrorRBACRoleTemplateBuiltinDeleteForbidden         = errors.Forbidden("RBAC_ROLE_TEMPLATE_BUILTIN_DELETE_FORBIDDEN", "rbac built-in role template cannot be deleted")
+	ErrorRBACAccessPolicyBuiltinUpdateForbidden         = errors.Forbidden("RBAC_ACCESS_POLICY_BUILTIN_UPDATE_FORBIDDEN", "rbac built-in access policy cannot be updated")
+	ErrorRBACAccessPolicyTemplateBuiltinDeleteForbidden = errors.Forbidden("RBAC_ACCESS_POLICY_TEMPLATE_BUILTIN_DELETE_FORBIDDEN", "rbac built-in access policy template cannot be deleted")
+	ErrorRBACAccessPolicyBuiltinDeleteForbidden         = errors.Forbidden("RBAC_ACCESS_POLICY_BUILTIN_DELETE_FORBIDDEN", "rbac built-in access policy cannot be deleted")
+)

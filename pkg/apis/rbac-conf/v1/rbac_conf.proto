@@ -1,0 +1,40 @@
+syntax = "proto3";
+package rbac.api.conf;
+
+option go_package = "github.com/langgenius/rbac/pkg/apis/rbac-conf/v1;conf";
+
+import "google/protobuf/duration.proto";
+import "common/conf.proto";
+
+message Bootstrap {
+  Server server = 1;
+  Data data = 2;
+}
+
+message Server {
+  message HTTP {
+    string network = 1;
+    string addr = 2;
+    google.protobuf.Duration timeout = 3;
+    int32 port = 4;
+  }
+  message GRPC {
+    string network = 1;
+    string addr = 2;
+    google.protobuf.Duration timeout = 3;
+    int32 port = 4;
+    int32 max_message_size = 5;  // 最大消息大小（字节），默认4MB
+  }
+  message Enterprise {
+    string jwt_token = 1;
+    string api_secret_key = 2;
+  }
+  HTTP http = 1;
+  GRPC grpc = 2;
+  Enterprise enterprise = 3;
+}
+
+message Data {
+  rbac.common.conf.DbInstance db_instance = 1;
+  rbac.common.conf.DatabaseRef enterprise_db = 2;
+}

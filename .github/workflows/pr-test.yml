@@ -1,0 +1,87 @@
+name: rbac-pr-test
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - '**/*.go'
+      - 'go.mod'
+      - 'go.sum'
+      - '.github/workflows/pr-test.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: setup go env
+        id: setup-go
+        uses: actions/setup-go@v6
+        with:
+          go-version: "1.26"
+          cache: true
+          cache-dependency-path: "**/go.sum"
+
+      - name: run tests
+        run: |
+          go test ./...
+
+      - name: Output cache status to summary
+        if: always()
+        run: |
+          echo "## Go Setup Summary" >> $GITHUB_STEP_SUMMARY
+          echo "| Key | Value |" >> $GITHUB_STEP_SUMMARY
+          echo "|-----|-------|" >> $GITHUB_STEP_SUMMARY
+          echo "| go-version | \`${{ steps.setup-go.outputs.go-version }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| cache-hit | \`${{ steps.setup-go.outputs.cache-hit }}\` |" >> $GITHUB_STEP_SUMMARY
+
+  mysql-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: rbac_test_password
+          MYSQL_DATABASE: rbac_test
+        ports:
+          - 3306:3306
+        options: >-
+          --tmpfs /var/lib/mysql:rw,noexec,nosuid,size=512m
+          --health-cmd="mysql -h 127.0.0.1 -P 3306 -uroot -prbac_test_password -e 'SELECT 1'"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+          --health-start-period=10s
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: setup go env
+        id: setup-go
+        uses: actions/setup-go@v6
+        with:
+          go-version: "1.26"
+          cache: true
+          cache-dependency-path: "**/go.sum"
+
+      - name: run mysql tests
+        env:
+          TEST_MYSQL_DSN: "root:rbac_test_password@tcp(127.0.0.1:3306)/?charset=utf8mb4&parseTime=true&loc=UTC"
+        run: |
+          go test -count=1 ./...
+
+      - name: Output cache status to summary
+        if: always()
+        run: |
+          echo "## MySQL 8.0 Go Setup Summary" >> $GITHUB_STEP_SUMMARY
+          echo "| Key | Value |" >> $GITHUB_STEP_SUMMARY
+          echo "|-----|-------|" >> $GITHUB_STEP_SUMMARY
+          echo "| go-version | \`${{ steps.setup-go.outputs.go-version }}\` |" >> $GITHUB_STEP_SUMMARY
+          echo "| cache-hit | \`${{ steps.setup-go.outputs.cache-hit }}\` |" >> $GITHUB_STEP_SUMMARY
